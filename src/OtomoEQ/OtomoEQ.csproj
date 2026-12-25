@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>OtomoEQ.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- ThemeMode, which follows Windows light/dark mode, is still marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OtomoEQ.UiTests" />
+    <Using Include="System.IO" />
+    <ProjectReference Include="..\OtomoEQ.Core\OtomoEQ.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+OtomoEQ's installer includes these separate programs, unmodified:
+
+Equalizer APO 1.4.2, GPL version 2 or later
+  https://sourceforge.net/projects/equalizerapo/
+  Source: https://sourceforge.net/projects/equalizerapo/files/1.4.2/EqualizerAPO-src-1.4.2.zip/download
+  Only installed if this PC doesn't have version 1.4.2 or newer.
+
+RNNoise plugin (noise-suppression-for-voice) 1.22, GPL version 3, see rnnoise-LICENSE.txt
+  https://github.com/werman/noise-suppression-for-voice
+  Source: https://github.com/werman/noise-suppression-for-voice/tree/v1.22
+
+.NET 10 Desktop Runtime, MIT license
+  https://github.com/dotnet/runtime, https://github.com/dotnet/wpf, https://github.com/dotnet/winforms

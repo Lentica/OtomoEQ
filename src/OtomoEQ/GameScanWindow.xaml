@@ -1,0 +1,37 @@
+<Window x:Class="OtomoEQ.GameScanWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Scan for games" Width="640" Height="680" MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ThemeMode="System">
+    <DockPanel Margin="16">
+        <DockPanel DockPanel.Dock="Top">
+            <Button x:Name="FolderButton" DockPanel.Dock="Right" Content="Scan a folder" Margin="8,0,0,0" Click="Folder_Click"
+                    ToolTip="For games that no launcher or Windows knows about" />
+            <Grid>
+                <TextBox x:Name="FilterBox" TextChanged="Filter_TextChanged" AutomationProperties.Name="Search" />
+                <TextBlock x:Name="FilterHint" Text="Search" Opacity="0.6" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+            </Grid>
+        </DockPanel>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Top" Margin="0,10,0,8" Opacity="0.8" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <Button x:Name="AddButton" DockPanel.Dock="Right" Content="Add" MinWidth="110" Margin="8,0,0,0" IsEnabled="False" Click="Add_Click" />
+            <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="8,0,0,0" />
+            <TextBlock Text="Add to" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox x:Name="TargetBox" DisplayMemberPath="Text" SelectedIndex="0" AutomationProperties.Name="Add to" />
+        </DockPanel>
+        <ListBox x:Name="GameList" SelectionMode="Single" HorizontalContentAlignment="Stretch" KeyDown="GameList_KeyDown"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Games">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <CheckBox IsChecked="{Binding Chosen}" IsEnabled="{Binding Free}" Click="Game_Click" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{Binding Game.Name}" ToolTip="{Binding Game.Folder}">
+                        <StackPanel Margin="4,0,0,0">
+                            <TextBlock Text="{Binding Game.Name, Mode=OneTime}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Detail, Mode=OneWay}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </CheckBox>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

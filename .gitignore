@@ -1,0 +1,14 @@
+bin/
+obj/
+/dist/
+/installer/app/
+/installer/redist/
+/AppEQ-Setup.exe
+/AppEQ-test-Setup.exe
+# Output of tools/MicTest, including voice recordings
+/mictest*/
+*.wav
+.vs/
+*.user
+/OtomoEQ-Setup.exe
+/OtomoEQ-test-Setup.exe

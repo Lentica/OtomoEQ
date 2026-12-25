@@ -1,0 +1,155 @@
+<Window x:Class="OtomoEQ.EditorWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OtomoEQ"
+        Title="OtomoEQ" Width="1100" Height="800" MinWidth="980" MinHeight="740"
+        WindowStartupLocation="CenterScreen" ThemeMode="System">
+    <Window.Resources>
+        <local:SameToVisible x:Key="SameToVisible" />
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Profiles" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,4" />
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" MinHeight="64"
+                       AutomationProperties.LiveSetting="Polite" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <Button x:Name="AddButton" Content="Add profile" HorizontalAlignment="Stretch" Click="AddProfile_Click" />
+                <Button Content="Scan for games" HorizontalAlignment="Stretch" Margin="0,6,0,0" Click="Scan_Click" />
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="6" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <Button Content="Duplicate" HorizontalAlignment="Stretch" Click="Duplicate_Click" />
+                    <Button x:Name="DeleteButton" Grid.Column="2" Content="Delete" HorizontalAlignment="Stretch" Click="DeleteProfile_Click" />
+                </Grid>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="6" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <Button Content="Import" HorizontalAlignment="Stretch" Click="Import_Click" ToolTip="Add profiles from an OtomoEQ file" />
+                    <Button x:Name="ExportButton" Grid.Column="2" Content="Export" HorizontalAlignment="Stretch" Click="Export_Click" ToolTip="Save profiles to a file you can share" />
+                </Grid>
+                <TextBlock Text="Bypass hotkey" Margin="0,16,0,4" />
+                <TextBox x:Name="HotkeyBox" IsReadOnly="True" IsReadOnlyCaretVisible="False" PreviewKeyDown="Hotkey_KeyDown"
+                         AutomationProperties.Name="Bypass hotkey" ToolTip="Click here and press the keys you want. Backspace turns it off." />
+            </StackPanel>
+            <ListBox x:Name="ProfileList" SelectionChanged="ProfileList_SelectionChanged" AutomationProperties.Name="Profiles"
+                     TextSearch.TextPath="Name" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Background="#1E8E5A" CornerRadius="8" Padding="8,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <Border.Visibility>
+                                    <MultiBinding Converter="{StaticResource SameToVisible}">
+                                        <Binding />
+                                        <Binding Path="ActiveProfile" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                    </MultiBinding>
+                                </Border.Visibility>
+                                <TextBlock Text="Active" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock Text="{Binding Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="3*" MinHeight="170" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="2*" MinHeight="130" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel>
+                <CheckBox x:Name="PreviewBox" DockPanel.Dock="Right" Content="Hear this profile while editing" Margin="16,0,0,0"
+                          VerticalAlignment="Center" Click="Preview_Click"
+                          ToolTip="Only while you're using this window. Other programs always get the active profile." />
+                <TextBox x:Name="NameBox" FontSize="16" AutomationProperties.Name="Profile name" LostKeyboardFocus="Name_Commit" KeyDown="Box_KeyDown" />
+            </DockPanel>
+
+            <Grid Grid.Row="1" Margin="0,12,0,12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="8" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <TextBlock Text="Programs" VerticalAlignment="Center" />
+                <DockPanel Grid.Column="1">
+                    <Button x:Name="AddAppButton" DockPanel.Dock="Right" Content="Add program" Margin="8,0,0,0" VerticalAlignment="Top" Click="AddApp_Click" />
+                    <Grid>
+                        <ItemsControl x:Name="AppList" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Margin="0,0,6,4" Padding="10,4" Click="RemoveApp_Click" ToolTip="Remove from this profile">
+                                        <TextBlock><Run Text="{Binding Mode=OneWay}" /><Run Text="  &#x2715;" /></TextBlock>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="AppHint" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap" />
+                    </Grid>
+                </DockPanel>
+                <TextBlock Grid.Row="2" Text="Outputs" VerticalAlignment="Center" />
+                <DockPanel Grid.Row="2" Grid.Column="1">
+                    <ComboBox x:Name="LabelsBox" DockPanel.Dock="Right" Width="150" Margin="8,0,0,0" SelectionChanged="Labels_Changed"
+                              AutomationProperties.Name="Labels on the graph" ToolTip="What the graph names. Game sounds are rough guides: they differ per game and overlap.">
+                        <ComboBoxItem Content="Tone ranges" />
+                        <ComboBoxItem Content="Game sounds" />
+                        <ComboBoxItem Content="No labels" />
+                    </ComboBox>
+                    <Button x:Name="DevicesButton" HorizontalAlignment="Left" Click="Devices_Click" ToolTip="Outputs this profile applies to" />
+                </DockPanel>
+            </Grid>
+
+            <Border Grid.Row="2" BorderThickness="1" CornerRadius="6" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}" Padding="4">
+                <local:CurveView x:Name="Curve" ToolTipService.InitialShowDelay="1500"
+                                 ToolTip="Drag a point to move it. Scroll to change its width. Double-click to add one, right-click to remove one." />
+            </Border>
+
+            <DockPanel Grid.Row="3" Margin="0,12,0,8">
+                <Button DockPanel.Dock="Right" Content="Add band" Margin="6,0,0,0" Click="AddBand_Click" />
+                <Button x:Name="ClearButton" DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="Clear_Click" ToolTip="Remove all bands" />
+                <Button x:Name="FlattenButton" DockPanel.Dock="Right" Content="Flatten" Margin="6,0,0,0" Click="Flatten_Click" ToolTip="Set every band's gain to 0 and keep the bands" />
+                <Button DockPanel.Dock="Right" Content="Tune from game sound (experimental)" Margin="6,0,0,0" Click="Tune_Click" ToolTip="Record footsteps and gunfire, and get bands that help you hear the footsteps. It can still miss quiet steps." />
+                <Button x:Name="UndoButton" DockPanel.Dock="Right" Click="Undo_Click" Visibility="Collapsed" />
+                <TextBlock Text="Bands" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <Grid Grid.Row="4">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="BandRows" />
+                </ScrollViewer>
+                <TextBlock x:Name="BandHint" Text="No bands yet. Double-click the curve or choose Add band." Opacity="0.7" Margin="0,8" />
+            </Grid>
+
+            <Grid Grid.Row="5" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="8" /><RowDefinition Height="Auto" /><RowDefinition Height="8" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <TextBlock Text="Volume" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <CheckBox x:Name="AutoPreamp" Content="Automatic, offsets boosts" VerticalAlignment="Center" Click="AutoPreamp_Click" />
+                    <TextBox x:Name="PreampBox" Width="80" Margin="16,0,6,0" AutomationProperties.Name="Volume change in dB" LostKeyboardFocus="Preamp_Commit" KeyDown="Box_KeyDown" />
+                    <TextBlock Text="dB" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Row="2" Text="Extra EQ file" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="LayerButton" Click="Layer_Click" ToolTip="Also use one of your Equalizer APO files" />
+                    <Button x:Name="LayerClear" Content="Remove" Margin="6,0,0,0" Click="LayerClear_Click" />
+                    <TextBlock x:Name="LayerNote" Text="Not shown in the curve or counted in the automatic volume." Opacity="0.7" Margin="12,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Row="4" Text="Microphone" VerticalAlignment="Center" />
+                <DockPanel Grid.Row="4" Grid.Column="1">
+                    <CheckBox x:Name="NoiseBox" Content="Suppress background noise" VerticalAlignment="Center" Click="Noise_Click"
+                              ToolTip="Applies while this profile is active, not while you're only previewing it" />
+                    <Button x:Name="MicButton" Margin="16,0,0,0" Click="Mic_Click" ToolTip="Microphone to clean up, the same one for every profile" />
+                    <TextBlock x:Name="MicNote" Opacity="0.7" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

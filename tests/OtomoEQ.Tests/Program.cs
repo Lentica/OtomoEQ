@@ -200,6 +200,7 @@ s.Update(new ProfileSet()); Check("deleted profile", s.Current!.Name == "Default
 var back = ProfileSet.Parse(set.ToJson());
 Check("round trip", back.Profiles.Count == 3 && back.Profiles[2].Bands[0].Type == BandType.LowShelf && back.Profiles[1].Bands[0].Freq == 2500.5);
 Check("older file gets the default hotkey", ProfileSet.Parse("{}").BypassHotkey == "Ctrl+Alt+B");
+Check("EQ off is remembered, and only written when off", ProfileSet.Parse(new ProfileSet { Bypassed = true }.ToJson()).Bypassed && !new ProfileSet().ToJson().Contains("bypassed"));
 Check("unique name", set.UniqueName("music") == "music 2" && set.UniqueName("New") == "New");
 Check("typo reported", Throws(() => ProfileSet.Parse("""{"profiles":[{"name":"a","band":[]}]}""")));
 Check("duplicate reported", Throws(() => ProfileSet.Parse("""{"profiles":[{"name":"a"},{"name":"A"}]}""")));

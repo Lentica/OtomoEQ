@@ -27,6 +27,7 @@ OtomoEQ picks the right profile for it. It also follows you from game to game. I
 - **Noise suppression per profile.** RNNoise cleans up your microphone only when you want it.
 - **Easy to share.** Export profiles to a small file that leaves out your devices and folders.
 - **Keeps your own setup.** Your existing Equalizer APO settings, such as headphone corrections, stay in place underneath.
+- **One switch for everything.** Turn all of OtomoEQ's EQ off and keep only your own settings.
 - **Light on your PC.** Close to no CPU use in the background, no account and no extra services. See
   [the numbers](#light-on-resources).
 - **Free and open source.**
@@ -156,10 +157,13 @@ program names, bands and volume. It leaves out your devices, folders, extra EQ f
 An imported profile works with its game right away, unless another profile of yours already uses that game. Files exported by
 AppEQ (`.appeq`) work too.
 
-### Bypass
+### Turn the EQ on or off
 
-Press **Ctrl+Alt+B** to turn OtomoEQ's EQ off and on, for a quick comparison. You can change the hotkey in the editor. Your own
-Equalizer APO settings and the microphone aren't affected.
+**EQ on**, at the top of the editor and in the tray menu, switches all of OtomoEQ's EQ off and on. **Ctrl+Alt+B** does the same,
+also from inside a game, and you can change that hotkey in the editor. The setting stays as you left it after a restart.
+
+Your own Equalizer APO settings, such as headphone corrections, keep working while it's off. Microphone noise suppression isn't
+affected either.
 
 ### Light on resources
 
@@ -180,7 +184,8 @@ cost isn't included.*
 
 **I don't hear any difference.**
 Your output is probably not ticked in Equalizer APO. OtomoEQ's tray menu shows a warning with a shortcut when none are. After
-ticking one, restart your PC if Device Selector asks for it. Also check that the EQ isn't bypassed.
+ticking one, restart your PC if Device Selector asks for it. Also check that
+**EQ on** is ticked.
 
 **The wrong profile is on.**
 The editor's top left corner says which profile is active and why. If you picked one by hand, choose **Switch automatically** in

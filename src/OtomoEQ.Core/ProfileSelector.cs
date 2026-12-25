@@ -13,7 +13,7 @@ public sealed class ProfileSelector(ProfileSet profiles)
     public string? Pinned { get; set; }
     /// <summary>Profile being edited, heard in place of the automatic choice while the editor is open.</summary>
     public Profile? Preview { get; set; }
-    public bool Bypassed { get; set; }
+    public bool Bypassed { get => _profiles.Bypassed; set => _profiles.Bypassed = value; }
     /// <summary>Process whose exit matters right now.</summary>
     public int? ActivePid => _active?.Pid;
 

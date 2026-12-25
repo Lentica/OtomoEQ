@@ -140,8 +140,21 @@ static class Program
         P().Apps.Add(self); tray.OnFocused(Environment.ProcessId, Environment.ProcessPath!);
         Check("badge follows the program", Badged() == "Shooter" && Status() == $"Shooter is active because {self} is running.");
         Check("note for a switch", Notes() == "Shooter");
-        tray.ToggleBypass(); Check("no badge while bypassed", Badged() == "" && Status().StartsWith("EQ is bypassed")); tray.ToggleBypass();
-        Check("notes for bypass and back", Notes() == "EQ bypassed off,Shooter");
+        tray.ToggleBypass(); Check("no badge while bypassed", Badged() == "" && Status().StartsWith("EQ is off")); tray.ToggleBypass();
+        Check("notes for bypass and back", Notes() == "EQ off off,Shooter");
+        var eqOn = Get<CheckBox>("EqOnBox");
+        void ClickEq() => ((System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.CheckBoxAutomationPeer(eqOn).GetPattern(System.Windows.Automation.Peers.PatternInterface.Toggle)).Toggle();
+        Check("EQ switch starts on", eqOn.IsChecked == true);
+        ClickEq();
+        Check("EQ switch turns only our EQ off", !Eq().Contains("Filter:") && !tray.EqOn && File.ReadAllText(cfg.MainFile).StartsWith("Preamp: -1 dB"));
+        Check("EQ off is saved", Saved().Bypassed);
+        using (var again = new TrayApp(cfg, new Version(1, 4, 2))) Check("EQ stays off after a restart", !again.EqOn && !File.ReadAllText(cfg.LayerFile).Contains("Filter:"));
+        tray.ToggleBypass();
+        Check("hotkey and switch agree", eqOn.IsChecked == true && Eq().Contains("Filter:") && !Saved().Bypassed);
+        string good = File.ReadAllText(cfg.ProfilesFile);
+        File.WriteAllText(cfg.ProfilesFile, "{ typo"); Pump(700); tray.ToggleBypass(); Pump(900);
+        Check("the switch never overwrites a file with a mistake", File.ReadAllText(cfg.ProfilesFile) == "{ typo" && !tray.EqOn);
+        tray.ToggleBypass(); File.WriteAllText(cfg.ProfilesFile, good); Pump(700); w.Select(P()); Notes();
         tray.Profiles.ShowSwitches = false; tray.ToggleBypass(); tray.ToggleBypass(); tray.Profiles.ShowSwitches = true;
         Check("notes can be turned off", Notes() == "");
         if (shots is not null)

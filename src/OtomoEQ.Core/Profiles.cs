@@ -44,9 +44,12 @@ public sealed class ProfileSet
     public string DefaultProfile { get; set; } = "Default";
     /// <summary>Such as "Ctrl+Alt+B". Empty turns the hotkey off.</summary>
     public string BypassHotkey { get; set; } = "Ctrl+Alt+B";
+    /// <summary>All of OtomoEQ's EQ is off, until the user turns it back on. Only written when it is, so version 1.0.0 can read the file otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Bypassed { get; set; }
     /// <summary>Equalizer APO device pattern of the microphone, shared by all profiles.</summary>
     public string? Microphone { get; set; }
-    /// <summary>Show a short note on screen when the active profile changes or the EQ is bypassed.</summary>
+    /// <summary>Show a short note on screen when the active profile changes or the EQ is turned on or off.</summary>
     public bool ShowSwitches { get; set; } = true;
     public RangeLabels RangeLabels { get; set; }
     public List<Profile> Profiles { get; set; } = [];

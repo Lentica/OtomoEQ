@@ -43,6 +43,8 @@ sealed class TrayApp : IDisposable
 
     /// <summary>The profile in charge, whatever the editor is previewing. Null while bypassed.</summary>
     public Profile? Active => _selector.Bypassed ? null : _selector.Assigned;
+    /// <summary>The master switch. Off leaves the user's own Equalizer APO settings and the microphone alone.</summary>
+    public bool EqOn => !_selector.Bypassed;
     bool Previewing => _selector.Current is { } heard && heard != _selector.Assigned;
 
     /// <summary>Which profile is active and why, and what is heard if that's something else.</summary>
@@ -51,7 +53,7 @@ sealed class TrayApp : IDisposable
         get
         {
             string name = _selector.Assigned.Name;
-            if (_selector.Bypassed) return $"EQ is bypassed. {name} applies when you turn it back on.";
+            if (_selector.Bypassed) return $"EQ is off, so you hear only your own Equalizer APO settings. {name} applies when you turn it back on.";
             string why = _selector.ActiveExe is { } exe ? $"{name} is active because {exe} is running."
                 : _selector.Pinned is not null ? $"{name} is active because you picked it in the tray menu."
                 : $"{name} is active because no other profile applies.";
@@ -84,7 +86,7 @@ sealed class TrayApp : IDisposable
         if (!File.Exists(apo.ProfilesFile))
             Save(new ProfileSet { Profiles = [new Profile { Name = "Default" }] });
         try { _profiles = Load(); }
-        catch (Exception e) { _profiles = new ProfileSet(); Warn("profiles.json has a mistake", e.Message); }
+        catch (Exception e) { _profiles = new ProfileSet(); _fileHasMistake = true; Warn("profiles.json has a mistake", e.Message); }
         _selector = new ProfileSelector(_profiles);
 
         _hotkey = new Hotkey(ToggleBypass);
@@ -152,7 +154,7 @@ sealed class TrayApp : IDisposable
             _apo.ApplyMic(quiet ? _profiles.Microphone : null);
         }
         catch (Exception e) { Warn("Couldn't change the EQ", e.Message); return; }
-        string text = "OtomoEQ: " + (p is null ? "bypassed" : p.Name + (Previewing ? " (previewing)" : _selector.Pinned is null ? "" : " (manual)")) + (quiet ? "\nMic noise suppression on" : "");
+        string text = "OtomoEQ: " + (p is null ? "EQ off" : p.Name + (Previewing ? " (previewing)" : _selector.Pinned is null ? "" : " (manual)")) + (quiet ? "\nMic noise suppression on" : "");
         _tray.Text = text.Length > 127 ? text[..127] : text;
         _tray.Icon = p is null ? _off : p == _profiles.Default ? _idle : _on;
         StateChanged?.Invoke();
@@ -168,7 +170,7 @@ sealed class TrayApp : IDisposable
         if (before is not { } old || !_profiles.ShowSwitches) return;
         // Reloading the file makes new objects with the same names; renaming keeps the object.
         bool sameProfile = old.Profile == now.Profile || old.Name == now.Name;
-        if (old.Bypassed != now.Bypassed && now.Bypassed) Notify("EQ bypassed", "Your own Equalizer APO settings still apply", false);
+        if (old.Bypassed != now.Bypassed && now.Bypassed) Notify("EQ off", "Your own Equalizer APO settings still apply", false);
         else if (!now.Bypassed && (old.Bypassed || !sameProfile)) Notify(now.Name, "EQ profile active", true);
     }
 
@@ -216,23 +218,34 @@ sealed class TrayApp : IDisposable
     public bool SetHotkey(string keys)
     {
         bool ok = _hotkey.Set(keys);
-        if (!ok) Warn("Bypass hotkey not available", $"{keys} isn't valid or another program uses it.");
+        if (!ok) Warn("EQ on/off hotkey not available", $"{keys} isn't valid or another program uses it.");
         return ok;
     }
 
-    internal void ToggleBypass() { _selector.Bypassed = !_selector.Bypassed; Apply(); }
+    // A hotkey press must not replace a file the user still has to correct.
+    bool _fileHasMistake;
+
+    internal void ToggleBypass()
+    {
+        _selector.Bypassed = !_selector.Bypassed;
+        Apply();
+        if (_fileHasMistake) return;
+        _saveSoon.Stop();
+        _saveSoon.Start();
+    }
 
     void Reload()
     {
         try
         {
-            if (File.ReadAllText(_apo.ProfilesFile) == _savedText) return; // our own save
+            if (File.ReadAllText(_apo.ProfilesFile) == _savedText) { _fileHasMistake = false; return; } // our own save
             var set = Load();
+            _fileHasMistake = false;
             _saveSoon.Stop();
             _savedText = "";
             _profiles = set;
         }
-        catch (Exception e) { Warn("profiles.json has a mistake, still using the previous version", e.Message); return; }
+        catch (Exception e) { _fileHasMistake = true; Warn("profiles.json has a mistake, still using the previous version", e.Message); return; }
         SetHotkey(_profiles.BypassHotkey);
         _selector.Preview = null;
         _selector.Update(_profiles);
@@ -303,7 +316,7 @@ sealed class TrayApp : IDisposable
         foreach (var p in _profiles.Profiles)
             Add(items, p.Name + (p == Active ? "  (active)" : ""), () => { _selector.Pinned = p.Name; Apply(); }, p.Name == _selector.Pinned);
         items.Add(new ToolStripSeparator());
-        Add(items, "Bypass", ToggleBypass, _selector.Bypassed);
+        Add(items, "EQ on", ToggleBypass, EqOn);
         items.Add(new ToolStripSeparator());
         var add = new ToolStripMenuItem("Add profile for");
         foreach (var exe in _recent.Where(r => _profiles.ForApp(r) is null)) Add(add.DropDownItems, Path.GetFileName(exe), () => OpenEditor(AddProfile(exe)));

@@ -55,6 +55,7 @@ sealed partial class EditorWindow : Window
     {
         ActiveProfile = _host.Active;
         StatusText.Text = _host.Status;
+        EqOnBox.IsChecked = _host.EqOn;
     }
 
     void OnReplaced()
@@ -64,6 +65,9 @@ sealed partial class EditorWindow : Window
         FillList();
         Select(_host.Profiles.Find(name) ?? _host.Profiles.Default);
     }
+
+    // Not Click: screen readers can change a checkbox without one.
+    void EqOn_Changed(object sender, RoutedEventArgs e) { if (EqOnBox.IsChecked != _host.EqOn) _host.ToggleBypass(); }
 
     void FillList()
     {
